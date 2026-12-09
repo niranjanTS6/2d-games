@@ -30,6 +30,7 @@
 
       this.keys = {};
       this.mouseTarget = null;
+      this.mouseTargetTimer = 0;
       this.gravityIndex = 0;
       this.actionsSinceShift = 0;
       this.gravityShiftFlash = 0;
@@ -365,6 +366,7 @@
           x: CC.Collision.clamp(canvasX, arena.x + 18, arena.x + arena.w - 18),
           y: CC.Collision.clamp(canvasY, arena.y + 18, arena.y + arena.h - 18),
         };
+        this.mouseTargetTimer = 2.2;
       }
     }
 
@@ -401,6 +403,7 @@
 
       // Mouse click-to-move steering when no keyboard movement is pressed
       if (this.mouseTarget && tangentInput === 0) {
+        this.mouseTargetTimer -= dt;
         const dx = this.mouseTarget.x - this.player.x;
         const dy = this.mouseTarget.y - this.player.y;
         const tangDelta = g.gy !== 0 ? dx : dy;
@@ -412,7 +415,7 @@
         if (antiGravDelta > 38 && this.player.grounded) {
           jumpPressed = true;
         }
-        if (Math.hypot(dx, dy) < 16) {
+        if (Math.hypot(dx, dy) < 16 || this.mouseTargetTimer <= 0) {
           this.mouseTarget = null;
         }
       }
