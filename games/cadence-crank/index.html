@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cadence Crank — 2D Momentum-Crank Metronome</title>
+  <link rel="stylesheet" href="./style.css" />
+  <script defer src="./js/constants.js"></script>
+  <script defer src="./js/audio.js"></script>
+  <script defer src="./js/collision.js"></script>
+  <script defer src="./js/metronome.js"></script>
+  <script defer src="./js/platforms.js"></script>
+  <script defer src="./js/gusts.js"></script>
+  <script defer src="./js/levels.js"></script>
+  <script defer src="./js/sprites.js"></script>
+  <script defer src="./js/hud.js"></script>
+  <script defer src="./js/game.js"></script>
+  <script defer src="./js/main.js"></script>
+</head>
+<body>
+  <div class="game-shell">
+    <header class="hud-bar" aria-label="Game Status HUD">
+      <div class="hud-left">
+        <a class="btn-back" href="../../index.html" title="Back to 2D Games Hub">&larr; Hub</a>
+        <div class="title-block">
+          <h1>CADENCE CRANK</h1>
+          <span id="hud-level-name" class="level-tag">LEVEL 1 &bull; TUTORIAL ROOM</span>
+        </div>
+      </div>
+
+      <div class="hud-metrics">
+        <div class="metric-pill">
+          <span class="metric-label">TEMPO</span>
+          <span id="hud-tempo" class="metric-value accent-amber">76 BPM</span>
+        </div>
+        <div class="metric-pill">
+          <span class="metric-label">TARGETS</span>
+          <span id="hud-targets" class="metric-value accent-emerald">0 / 3</span>
+        </div>
+        <div class="metric-pill">
+          <span class="metric-label">GRAVITY</span>
+          <span id="hud-gravity" class="metric-value accent-cyan">DOWN</span>
+        </div>
+        <div class="metric-pill">
+          <span class="metric-label">GUST LULL</span>
+          <span id="hud-gust" class="metric-value">0%</span>
+        </div>
+        <div class="metric-pill">
+          <span class="metric-label">SCORE</span>
+          <span id="hud-score" class="metric-value accent-amber">0000</span>
+        </div>
+        <div class="metric-pill">
+          <span class="metric-label">TIME</span>
+          <span id="hud-timer" class="metric-value">85s</span>
+        </div>
+      </div>
+
+      <div class="hud-controls">
+        <button id="btn-mute" class="btn-hud" type="button" title="Toggle Sound (M)">SFX: ON</button>
+        <button id="btn-restart" class="btn-hud btn-restart" type="button" title="Instant Restart (R)">Restart</button>
+      </div>
+    </header>
+
+    <main class="arena-wrapper">
+      <div class="canvas-stage">
+        <canvas id="game-canvas" width="840" height="560" aria-label="Cadence Crank 2D Kinetic Arena"></canvas>
+
+        <!-- Start Overlay -->
+        <section id="overlay-start" class="overlay visible" aria-label="Start Menu">
+          <div class="overlay-card">
+            <span class="overlay-badge">MOMENTUM-CRANK METRONOME</span>
+            <h2>CADENCE CRANK</h2>
+            <p class="overlay-lead">
+              Match platform cadences to shifting tempos using the momentum-crank metronome before stalling gust lulls overwhelm the stage.
+            </p>
+            <div class="briefing-grid">
+              <div class="brief-item">
+                <strong>1. Align &amp; Crank</strong>
+                <span>Stand on a glowing cadence pad and strike <kbd>Space</kbd> or Click Crank as the needle crosses the center beat zone.</span>
+              </div>
+              <div class="brief-item">
+                <strong>2. Level 1 Tutorial</strong>
+                <span>Master metronome alignment first; once calibrated, shifting tempos and cycling gust lulls activate.</span>
+              </div>
+              <div class="brief-item">
+                <strong>3. Level 2 Kinetic Lanes</strong>
+                <span>Sync dual targets across split lanes under tighter timing as gravity rotates 90&deg; clockwise every 5th action.</span>
+              </div>
+            </div>
+            <p class="controls-hint">
+              Move/Jump: <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> / Arrows or Click Arena &bull; Crank: <kbd>Space</kbd> or Click Dial &bull; Restart: <kbd>R</kbd>
+            </p>
+            <div class="overlay-actions">
+              <button id="btn-start-game" class="btn-primary" type="button">Launch Level 1</button>
+              <button id="btn-start-l2" class="btn-secondary" type="button">Jump to Level 2</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Level Complete Overlay -->
+        <section id="overlay-level" class="overlay" aria-label="Level Complete">
+          <div class="overlay-card">
+            <span class="overlay-badge badge-emerald">CADENCE CALIBRATED</span>
+            <h2>LEVEL 1 COMPLETE</h2>
+            <p id="level-summary-text" class="overlay-lead">
+              Tutorial room synced! Enter the wind-powered kinetic sculpture for dual-target split lanes and 90&deg; clockwise gravity shifts.
+            </p>
+            <div class="overlay-actions">
+              <button id="btn-next-level" class="btn-primary" type="button">Start Level 2</button>
+              <button id="btn-replay-l1" class="btn-secondary" type="button">Replay Level 1</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Win Overlay -->
+        <section id="overlay-win" class="overlay" aria-label="Victory Screen">
+          <div class="overlay-card">
+            <span class="overlay-badge badge-emerald">SCULPTURE IN HARMONY</span>
+            <h2>TEMPOS MASTERED</h2>
+            <p id="win-summary-text" class="overlay-lead">
+              Every cadence platform locked across shifting tempos and rotating gravity lanes.
+            </p>
+            <div class="final-stats">
+              <div><span>FINAL SCORE</span><strong id="win-score">0</strong></div>
+              <div><span>PERFECT CRANKS</span><strong id="win-perfects">0</strong></div>
+              <div><span>TIME BONUS</span><strong id="win-bonus">0</strong></div>
+            </div>
+            <div class="overlay-actions">
+              <button id="btn-play-again" class="btn-primary" type="button">Play Again</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Lose Overlay -->
+        <section id="overlay-lose" class="overlay" aria-label="Game Over Screen">
+          <div class="overlay-card">
+            <span class="overlay-badge badge-danger">STAGE STALLED</span>
+            <h2 id="lose-title">GUST LULL OVERWHELM</h2>
+            <p id="lose-reason" class="overlay-lead">
+              Stalling gust lulls overwhelmed the kinetic stage before all cadences were matched.
+            </p>
+            <div class="overlay-actions">
+              <button id="btn-retry-level" class="btn-primary" type="button">Retry Level (R)</button>
+              <button id="btn-restart-full" class="btn-secondary" type="button">Restart From Level 1</button>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <aside class="telemetry-bar" aria-label="Cadence Telemetry and Guidance">
+        <div class="telemetry-pills">
+          <div class="tele-slot">
+            <span class="slot-dot dot-amber"></span>
+            <span class="slot-label">MOMENTUM</span>
+            <strong id="tele-momentum">1.0x</strong>
+          </div>
+          <div class="tele-slot">
+            <span class="slot-dot dot-cyan"></span>
+            <span class="slot-label">SHIFT COUNTER</span>
+            <strong id="tele-actions">LOCKED (L1)</strong>
+          </div>
+          <div class="tele-slot">
+            <span class="slot-dot dot-emerald"></span>
+            <span class="slot-label">STREAK</span>
+            <strong id="tele-streak">0</strong>
+          </div>
+        </div>
+        <div id="hud-guidance" class="guidance-banner">
+          Stand on a glowing cadence pad and crank on the beat to match the shifting tempo.
+        </div>
+      </aside>
+    </main>
+  </div>
+</body>
+</html>
