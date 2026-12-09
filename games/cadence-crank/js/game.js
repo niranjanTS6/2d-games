@@ -487,8 +487,26 @@
         }
       }
 
+      this.updateTutorialGuidance();
       this.checkLoseConditions();
       this.syncHud();
+    }
+
+    updateTutorialGuidance() {
+      if (this.level.id !== 1 || this.currentWave !== 1) return;
+      const padA = this.pads[0];
+      if (!padA || padA.locked) return;
+      const onPadA = CC.Platforms.isPlayerNearPad(this.player, padA);
+      if (!onPadA) {
+        this.guidance =
+          "Tutorial: Move right onto PAD A to begin basic metronome alignment (gust lulls paused).";
+      } else if (padA.hits === 0) {
+        this.guidance =
+          "On PAD A! Strike SPACE or Click CRANK as the pendulum needle enters the green center.";
+      } else {
+        this.guidance =
+          "Aligned! Land 1 more on-beat crank on PAD A before shifting tempos & gust lulls start.";
+      }
     }
 
     syncHud() {
