@@ -91,6 +91,10 @@ body {
   transition: transform 0.2s ease, border-color 0.2s ease;
 }
 
+.game-card.featured {
+  border-color: rgba(52, 211, 153, 0.42);
+}
+
 .game-card:hover {
   transform: translateY(-3px);
   border-color: rgba(56, 189, 248, 0.55);
@@ -115,6 +119,12 @@ body {
   background: rgba(52, 211, 153, 0.15);
   color: var(--accent-emerald);
   border: 1px solid rgba(52, 211, 153, 0.35);
+}
+
+.tag-classic {
+  background: rgba(56, 189, 248, 0.14);
+  color: var(--accent-cyan);
+  border: 1px solid rgba(56, 189, 248, 0.32);
 }
 
 .tag-tech {
