@@ -282,17 +282,21 @@
         return;
       }
 
-      const wave2 = CC.Platforms.getWaveStats(this.pads, 2);
-      if (this.currentWave === 2 && wave2.locked === 1 && this.level.midWaveTempo) {
-        if (this.metronome.setTargetTempo(this.level.midWaveTempo)) {
+      const activeWaveStats = CC.Platforms.getWaveStats(this.pads, this.currentWave);
+      const midTempo =
+        (this.level.midWaveTempos && this.level.midWaveTempos[this.currentWave]) ||
+        (this.currentWave === 2 ? this.level.midWaveTempo : null);
+
+      if (activeWaveStats.locked === 1 && midTempo) {
+        if (this.metronome.setTargetTempo(midTempo)) {
           this.sound.playTempoShift();
           this.spawnPopup(
             CC.CONST.ARENA.cx,
             CC.CONST.ARENA.y + 72,
-            `TEMPO SHIFT \u2192 ${this.level.midWaveTempo} BPM!`,
+            `TEMPO SHIFT \u2192 ${midTempo} BPM!`,
             CC.CONST.COLORS.amber
           );
-          this.guidance = `Final tempo surge (${this.level.midWaveTempo} BPM)! Lock the last cadence pad.`;
+          this.guidance = `Tempo shifted to ${midTempo} BPM! Sync the remaining target in this wave.`;
         }
       }
     }
