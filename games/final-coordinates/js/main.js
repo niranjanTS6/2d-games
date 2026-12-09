@@ -66,5 +66,7 @@
     FC.activeEngine = engine;
   }
 
-  document.addEventListener("DOMContentLoaded", bootstrap);
+  if (typeof document !== "undefined") {
+    document.addEventListener("DOMContentLoaded", bootstrap);
+  }
 })(typeof window !== "undefined" ? window : globalThis);
