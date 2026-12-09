@@ -173,6 +173,9 @@
             this.guidance = `All clues combined! Move to Final Coordinates at C${this.target.col + 1} R${this.target.row + 1}.`;
           } else {
             this.sound.playClue(count - 1);
+            const remaining = this.clues.length - count;
+            const candidates = FC.Clues.getCandidateCells(this.clues).length;
+            this.guidance = `${clue.shortTag} clue decoded (${candidates} candidate tile${candidates === 1 ? "" : "s"}). Collect ${remaining} more clue${remaining === 1 ? "" : "s"}.`;
           }
         }
       }
@@ -281,11 +284,52 @@
       }
 
       const unlocked = FC.Clues.allCluesCollected(this.clues);
+      if (this.levelIndex === 0 && this.stageIndex === 0 && unlocked) {
+        ctx.save();
+        ctx.strokeStyle = "rgba(52, 211, 153, 0.45)";
+        ctx.lineWidth = 2;
+        ctx.setLineDash([7, 7]);
+        ctx.beginPath();
+        ctx.moveTo(this.player.x, this.player.y);
+        ctx.lineTo(this.target.x, this.target.y);
+        ctx.stroke();
+        ctx.restore();
+      }
+
       FC.Sprites.drawFinalPortal(ctx, this.target, unlocked, this.elapsed);
       FC.Hazards.drawDrones(ctx, this.drones, this.elapsed);
       FC.Sprites.drawPlayer(ctx, this.player, this.elapsed);
       this.particles.draw(ctx);
+      this.drawArenaBadge(ctx, unlocked);
 
+      ctx.restore();
+    }
+
+    drawArenaBadge(ctx, unlocked) {
+      const stage = FC.LEVELS[this.levelIndex].stages[this.stageIndex];
+      const candidates = FC.Clues.getCandidateCells(this.clues).length;
+      const statusText = unlocked
+        ? `TARGET LOCKED: C${this.target.col + 1} R${this.target.row + 1}`
+        : candidates > 0
+          ? `CANDIDATES: ${candidates}`
+          : "AWAITING CLUES";
+
+      ctx.save();
+      ctx.fillStyle = "rgba(7, 13, 26, 0.78)";
+      ctx.strokeStyle = unlocked ? "rgba(52, 211, 153, 0.6)" : "rgba(56, 189, 248, 0.35)";
+      ctx.lineWidth = 1;
+      const boxW = 248;
+      const boxH = 26;
+      const x = FC.CONST.CANVAS_WIDTH - boxW - 10;
+      const y = FC.CONST.CANVAS_HEIGHT - boxH - 10;
+      ctx.fillRect(x, y, boxW, boxH);
+      ctx.strokeRect(x, y, boxW, boxH);
+
+      ctx.fillStyle = unlocked ? "#34d399" : "#e2e8f0";
+      ctx.font = "700 11px Segoe UI, sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(`${stage.id} • ${statusText}`, x + boxW / 2, y + boxH / 2);
       ctx.restore();
     }
   }
