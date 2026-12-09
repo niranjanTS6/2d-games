@@ -520,7 +520,7 @@
     ctx.restore();
   }
 
-  function drawPlayer(ctx, player, gravityDir, invulnTimer) {
+  function drawPlayer(ctx, player, gravityDir, invulnTimer, actionsRemaining = null) {
     const { COLORS } = CC.CONST;
     if (invulnTimer > 0 && Math.floor(invulnTimer * 16) % 2 === 0) {
       return;
@@ -528,6 +528,17 @@
 
     ctx.save();
     ctx.translate(player.x, player.y);
+
+    // Telegraph ring when 1 action remains before 90-degree gravity rotation
+    if (actionsRemaining === 1) {
+      ctx.strokeStyle = "rgba(56, 189, 248, 0.75)";
+      ctx.lineWidth = 2;
+      ctx.setLineDash([4, 4]);
+      ctx.beginPath();
+      ctx.arc(0, 0, player.radius + 9, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.setLineDash([]);
+    }
 
     // Outer kinetic aura
     ctx.fillStyle = "rgba(56, 189, 248, 0.18)";
@@ -572,6 +583,28 @@
     ctx.restore();
   }
 
+  function drawMouseWaypoint(ctx, mouseTarget, time) {
+    if (!mouseTarget) return;
+    ctx.save();
+    const pulse = 6 + Math.sin(time * 8) * 2;
+    ctx.strokeStyle = "rgba(245, 158, 11, 0.75)";
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.arc(mouseTarget.x, mouseTarget.y, pulse, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawGravityShiftFlash(ctx, flashAlpha) {
+    if (flashAlpha <= 0.01) return;
+    const { ARENA } = CC.CONST;
+    ctx.save();
+    ctx.strokeStyle = `rgba(56, 189, 248, ${Math.min(0.85, flashAlpha).toFixed(2)})`;
+    ctx.lineWidth = 6;
+    ctx.strokeRect(ARENA.x + 2, ARENA.y + 2, ARENA.w - 4, ARENA.h - 4);
+    ctx.restore();
+  }
+
   CC.Sprites = {
     drawBackground,
     drawMetronomePanel,
@@ -581,5 +614,7 @@
     drawGustLulls,
     drawPlayer,
     drawParticles,
+    drawMouseWaypoint,
+    drawGravityShiftFlash,
   };
 })(globalThis);

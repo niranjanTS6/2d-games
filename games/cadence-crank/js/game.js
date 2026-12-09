@@ -518,13 +518,18 @@
       const ctx = this.ctx;
       const g = this.getGravityDir();
       const activePad = CC.Platforms.findActivePadUnderPlayer(this.player, this.pads);
+      const actionsRemaining = this.level.gravityRotates
+        ? CC.CONST.ACTIONS_PER_SHIFT - this.actionsSinceShift
+        : null;
 
       CC.Sprites.drawBackground(ctx, this.level, this.elapsed, g);
       CC.Sprites.drawSolids(ctx, this.solids, this.elapsed);
       CC.Sprites.drawCadencePads(ctx, this.pads, this.metronome.targetBpm);
       CC.Sprites.drawGustLulls(ctx, this.gusts);
-      CC.Sprites.drawPlayer(ctx, this.player, g, this.invulnTimer);
+      CC.Sprites.drawMouseWaypoint(ctx, this.mouseTarget, this.elapsed);
+      CC.Sprites.drawPlayer(ctx, this.player, g, this.invulnTimer, actionsRemaining);
       CC.Sprites.drawParticles(ctx, this.particles);
+      CC.Sprites.drawGravityShiftFlash(ctx, this.gravityShiftFlash);
 
       CC.Sprites.drawMetronomePanel(ctx, this.metronome, activePad);
       CC.Sprites.drawRightTelemetryPanel(
