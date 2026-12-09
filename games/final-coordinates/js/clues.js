@@ -106,10 +106,74 @@
     return clues.every((c) => c.collected);
   }
 
+  function drawClueOverlays(ctx, clues, time) {
+    const T = FC.CONST.TILE_SIZE;
+    const W = FC.CONST.CANVAS_WIDTH;
+    const H = FC.CONST.CANVAS_HEIGHT;
+
+    const rowClue = clues.find((c) => c.type === FC.CONST.CLUE_TYPES.ROW && c.collected);
+    const colClue = clues.find((c) => c.type === FC.CONST.CLUE_TYPES.COL && c.collected);
+    const ringClue = clues.find((c) => c.type === FC.CONST.CLUE_TYPES.RING && c.collected);
+
+    ctx.save();
+
+    if (rowClue) {
+      ctx.fillStyle = "rgba(56, 189, 248, 0.11)";
+      ctx.strokeStyle = "rgba(56, 189, 248, 0.45)";
+      ctx.lineWidth = 1.5;
+      for (const r of rowClue.rows) {
+        ctx.fillRect(0, r * T, W, T);
+        ctx.strokeRect(0.5, r * T + 0.5, W - 1, T - 1);
+      }
+    }
+
+    if (colClue) {
+      ctx.fillStyle = "rgba(251, 191, 36, 0.11)";
+      ctx.strokeStyle = "rgba(251, 191, 36, 0.45)";
+      ctx.lineWidth = 1.5;
+      for (const c of colClue.cols) {
+        ctx.fillRect(c * T, 0, T, H);
+        ctx.strokeRect(c * T + 0.5, 0.5, T - 1, H - 1);
+      }
+    }
+
+    if (ringClue) {
+      const anchorCenter = FC.Collision.gridToCenter(ringClue.anchor.col, ringClue.anchor.row);
+      ctx.strokeStyle = "rgba(167, 139, 250, 0.55)";
+      ctx.fillStyle = "rgba(167, 139, 250, 0.22)";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(anchorCenter.x, anchorCenter.y, 10 + Math.sin(time * 4) * 2, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = "#ddd6fe";
+      ctx.font = "700 10px Segoe UI, sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(`D=${ringClue.distance}`, anchorCenter.x, anchorCenter.y);
+    }
+
+    // Highlight exact candidate cells matching all collected clues so far
+    const candidates = getCandidateCells(clues);
+    const locked = allCluesCollected(clues);
+    for (const cell of candidates) {
+      const x = cell.col * T;
+      const y = cell.row * T;
+      ctx.strokeStyle = locked ? "rgba(52, 211, 153, 0.9)" : "rgba(248, 250, 252, 0.45)";
+      ctx.lineWidth = locked ? 2.5 : 1.5;
+      ctx.setLineDash(locked ? [] : [5, 4]);
+      ctx.strokeRect(x + 4, y + 4, T - 8, T - 8);
+    }
+    ctx.setLineDash([]);
+    ctx.restore();
+  }
+
   FC.Clues = {
     manhattan,
     createClueSet,
     getCandidateCells,
     allCluesCollected,
+    drawClueOverlays,
   };
 })(typeof window !== "undefined" ? window : globalThis);
